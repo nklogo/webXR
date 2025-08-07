@@ -12,6 +12,11 @@
 
 <body>
 	<script type="module">
+
+		// Import AR button
+		import { ARButton } from 'https://cdn.jsdelivr.net/npm/three@0.126.1/examples/jsm/webxr/ARButton.js';
+		// Import GLTFLoader to load 3D models
+		import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.126.1/examples/jsm/loaders/GLTFLoader.js';
 		let camera, scene, renderer;
     let mesh;
 
@@ -43,36 +48,60 @@
 			renderer.setPixelRatio(window.devicePixelRatio);
 			renderer.setSize(window.innerWidth, window.innerHeight);
 			container.appendChild(renderer.domElement);
-
+			renderer.xr.enabled = true; // enable the renderer for AR
+       // add the AR button to the dom
+	   		const arButton = ARButton.createButton(renderer, { requiredFeatures: ['hit-test'] });
+			document.body.appendChild(ARButton.createButton(renderer, { requiredFeatures: ['hit-test'] }));
 			// Everything hereafter is optional things we want to add to the scene
+			// const geometry = new THREE.BoxGeometry(0.5, 0.5, 0.5);
+			// const material = new THREE.MeshBasicMaterial({color: 0xe06666, shininess: 100});
+			// const cube = new THREE.Mesh(geometry, material);
+			// scene.add(cube);
+			// cube.position.z= -1;
+			// import 3d models
+			 const loader = new GLTFLoader();
+  			loader.load('models/scene.gltf', function(gltf) {
+    		const model = gltf.scene;
+    		model.position.set(0, -1, -2);
+    		model.scale.set(0.8, 0.8, 0.8);
+    		scene.add(model);
+  			}, undefined, function(error) {
+   			 console.error(error);
+ 		 });
 
+	  // Add a light to the scene
+	  // Documentation: https://threejs.org/docs/index.html#api/en/lights/DirectionalLight
+	  // DirectionalLight(color : Integer, intensity : Float)
+	  // color - (optional) hexadecimal color of the light. Default is 0xffffff.
+	  // intensity - (optional) numeric value of the light's strength/intensity. Default is 1.
 			// Add a light to the cene
       // Documentation: https://threejs.org/docs/index.html#api/en/lights/HemisphereLight
       // HemisphereLight( skyColor : Integer, groundColor : Integer, intensity : Float )
       // skyColor - (optional) hexadecimal color of the sky. Default is 0xffffff.
       // groundColor - (optional) hexadecimal color of the ground. Default is 0xffffff.
       // intensity - (optional) numeric value of the light's strength/intensity. Default is 1.
-			var light = new THREE.HemisphereLight(0xffffff, 0xbbbbff, 1);
+			var light = new THREE.HemisphereLight(0xffffff, 0xbbbbff, 3);
 			light.position.set(0.5, 1, 0.25);
 			scene.add(light);
+			console.log(light);
 
       // Add a polyhedron shape to the scene
       // Documentation: https://threejs.org/docs/#api/en/geometries/IcosahedronGeometry
       // IcosahedronGeometry(radius : Float, detail : Integer)
       // radius — Default is 1.
       // detail — Default is 0. Setting this to a value greater than 0 adds more vertices making it no longer an icosahedron. When detail is greater than 1, it's effectively a sphere.
-      const geometry = new THREE.IcosahedronGeometry(0.1, 1);
-      const material = new THREE.MeshPhongMaterial({
-        color      :  new THREE.Color("rgb(226,35,213)"),
-        shininess  :  6,
-        shading    :  true,
-        transparent: 1,
-        opacity    : 0.8
-      });
+    //   const geometry = new THREE.IcosahedronGeometry(0.1, 1);
+    //   const material = new THREE.MeshPhongMaterial({
+    //     color      :  new THREE.Color("rgb(226,35,213)"),
+    //     shininess  :  6,
+    //     shading    :  true,
+    //     transparent: 1,
+    //     opacity    : 0.8
+    //   });
       
-      mesh = new THREE.Mesh(geometry, material);
-      mesh.position.set(0, 0, -0.5);
-      scene.add(mesh);
+    //   mesh = new THREE.Mesh(geometry, material);
+    //   mesh.position.set(0, 0, -0.5);
+    //   scene.add(mesh);
 
 			window.addEventListener('resize', onWindowResize, false);
 		}
@@ -90,8 +119,8 @@
 			renderer.setAnimationLoop(render);
 		}
 
-		// render function called on a loop every time the screen is refreshed
-		// which typically means 60 times a second (60 frames per second)
+	// 	// render function called on a loop every time the screen is refreshed
+	// 	// which typically means 60 times a second (60 frames per second)
 		function render() {
 			renderer.render(scene, camera);
     }
